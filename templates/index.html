@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Capsule network: two digits, one image</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Two digits, one image</h1>
+      <p>A capsule network looks at two handwritten digits lying on top of each other, names both, and redraws each one separately.</p>
+    </header>
+
+    <section class="inputs" aria-label="Choose an image">
+      <div class="panel">
+        <h2>Use a test image</h2>
+        <p>Pick one of 1,000 overlapping pairs the network never saw in training.</p>
+        <button id="sample" type="button">Show a random pair</button>
+      </div>
+      <div class="panel">
+        <h2>Draw your own</h2>
+        <p>Draw a different digit in each box. They are overlapped for you.</p>
+        <div class="pads">
+          <canvas id="first" width="140" height="140" aria-label="First digit drawing area"></canvas>
+          <canvas id="second" width="140" height="140" aria-label="Second digit drawing area"></canvas>
+        </div>
+        <div class="actions">
+          <button id="read" type="button">Overlap and read</button>
+          <button id="clear" type="button" class="quiet">Clear</button>
+        </div>
+      </div>
+    </section>
+
+    <p id="message" role="status"></p>
+
+    <section id="result" aria-label="Result" hidden>
+      <div class="images">
+        <figure><img id="combined" alt="The overlapped digits"><figcaption>What the network sees</figcaption></figure>
+        <figure><img id="rebuilt0" alt=""><figcaption id="caption0"></figcaption></figure>
+        <figure><img id="rebuilt1" alt=""><figcaption id="caption1"></figcaption></figure>
+      </div>
+      <p id="verdict"></p>
+      <h2>Capsule length for each digit</h2>
+      <p>A longer capsule means the network is more sure that digit is present.</p>
+      <ol id="scores"></ol>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
