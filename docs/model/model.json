@@ -1,0 +1,89 @@
+{
+ "config": {
+  "conv_channels": 128,
+  "capsule_types": 16,
+  "primary_dim": 8,
+  "digit_dim": 16,
+  "routing_iterations": 3
+ },
+ "tensors": [
+  {
+   "name": "conv.weight",
+   "shape": [
+    128,
+    1,
+    9,
+    9
+   ]
+  },
+  {
+   "name": "conv.bias",
+   "shape": [
+    128
+   ]
+  },
+  {
+   "name": "primary.conv.weight",
+   "shape": [
+    128,
+    128,
+    9,
+    9
+   ]
+  },
+  {
+   "name": "primary.conv.bias",
+   "shape": [
+    128
+   ]
+  },
+  {
+   "name": "digits.weight",
+   "shape": [
+    1600,
+    10,
+    8,
+    16
+   ]
+  },
+  {
+   "name": "decoder.0.weight",
+   "shape": [
+    512,
+    160
+   ]
+  },
+  {
+   "name": "decoder.0.bias",
+   "shape": [
+    512
+   ]
+  },
+  {
+   "name": "decoder.2.weight",
+   "shape": [
+    1024,
+    512
+   ]
+  },
+  {
+   "name": "decoder.2.bias",
+   "shape": [
+    1024
+   ]
+  },
+  {
+   "name": "decoder.4.weight",
+   "shape": [
+    1296,
+    1024
+   ]
+  },
+  {
+   "name": "decoder.4.bias",
+   "shape": [
+    1296
+   ]
+  }
+ ]
+}

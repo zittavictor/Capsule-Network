@@ -47,7 +47,16 @@
       <p>A longer capsule means the network is more sure that digit is present.</p>
       <ol id="scores"></ol>
     </section>
+    {% if in_browser %}
+    <footer>
+      <p>The network runs inside your browser, so your drawings never leave your device. <a href="https://github.com/zittavictor/Capsule-Network">See the code on GitHub</a>.</p>
+    </footer>
+    {% endif %}
   </main>
+  {% if in_browser %}
+  <script src="{{ url_for('static', filename='capsnet.js') }}"></script>
+  <script src="{{ url_for('static', filename='browser.js') }}"></script>
+  {% endif %}
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

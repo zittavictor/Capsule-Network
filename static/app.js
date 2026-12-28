@@ -78,17 +78,35 @@ function show(result) {
   $("result").hidden = false;
 }
 
-async function run(url, options) {
+async function askServer(url, options) {
+  const response = await fetch(url, options);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  return result;
+}
+
+// app.py answers over HTTP. The GitHub Pages version answers in the browser (browser.js).
+const reader = globalThis.browserReader ?? {
+  sample: () => askServer("/api/sample"),
+  drawing: ([first, second]) => askServer("/api/drawing", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ first: first.toDataURL(), second: second.toDataURL() }),
+  }),
+};
+
+async function run(read, waiting = "") {
   buttons.forEach((button) => { button.disabled = true; });
-  $("message").textContent = "";
+  $("message").textContent = waiting;
   try {
-    const response = await fetch(url, options);
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error);
-    show(result);
+    show(await read());
+    $("message").textContent = "";
   } catch (error) {
+    const unreachable = globalThis.browserReader
+      ? "The network could not be downloaded. Check your connection and try again."
+      : "The app did not answer. Check that python app.py is still running.";
     $("message").textContent = error instanceof TypeError || error instanceof SyntaxError
-      ? "The app did not answer. Check that python app.py is still running."
+      ? unreachable
       : error.message;
   } finally {
     buttons.forEach((button) => { button.disabled = false; });
@@ -97,10 +115,6 @@ async function run(url, options) {
 
 pads.forEach(setUpPad);
 $("clear").addEventListener("click", () => pads.forEach(clearPad));
-$("sample").addEventListener("click", () => run("/api/sample"));
-$("read").addEventListener("click", () => run("/api/drawing", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ first: pads[0].toDataURL(), second: pads[1].toDataURL() }),
-}));
-run("/api/sample");
+$("sample").addEventListener("click", () => run(() => reader.sample()));
+$("read").addEventListener("click", () => run(() => reader.drawing(pads)));
+run(() => reader.sample(), globalThis.browserReader ? "Downloading the network (12 MB)..." : "");

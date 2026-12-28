@@ -54,6 +54,8 @@ figcaption { margin-top: 6px; }
 #scores .chosen .fill { background: var(--bar); }
 #scores .chosen { font-weight: 600; }
 #scores .value { text-align: right; font-variant-numeric: tabular-nums; }
+footer { margin-top: 40px; }
+a { color: var(--accent); }
 @media (max-width: 680px) {
   .inputs { grid-template-columns: 1fr; }
   .images { gap: 8px; }
