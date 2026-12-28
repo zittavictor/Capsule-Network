@@ -4,59 +4,80 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Capsule network: two digits, one image</title>
-  <link rel="icon" href="data:,">
+  <meta name="description" content="A capsule network that names two overlapping handwritten digits and redraws each one separately.">
+  <meta name="theme-color" content="#2536d3">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232536d3'/%3E%3Crect x='7' y='6' width='8' height='20' rx='4' fill='%23ffd23f'/%3E%3Crect x='17' y='6' width='8' height='20' rx='4' fill='%23ff8fb8'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <main>
-    <header>
-      <h1>Two digits, one image</h1>
-      <p>A capsule network looks at two handwritten digits lying on top of each other, names both, and redraws each one separately.</p>
-    </header>
-
-    <section class="inputs" aria-label="Choose an image">
-      <div class="panel">
-        <h2>Use a test image</h2>
-        <p>Pick one of 1,000 overlapping pairs the network never saw in training.</p>
+    <div class="band app">
+      <header>
+        <h1>Two digits, one image</h1>
+        <p>A capsule network looks at two handwritten digits lying on top of each other, names both, and redraws each one separately.</p>
         <button id="sample" type="button">Show a random pair</button>
-      </div>
-      <div class="panel">
-        <h2>Draw your own</h2>
-        <p>Draw a different digit in each box. They are overlapped for you.</p>
+      </header>
+
+      <section class="draw" aria-labelledby="draw-title">
+        <h2 id="draw-title">Or draw your own</h2>
+        <p id="draw-hint" aria-live="polite">Draw a different digit in each box. They are overlapped for you.</p>
         <div class="pads">
-          <canvas id="first" width="140" height="140" aria-label="First digit drawing area"></canvas>
-          <canvas id="second" width="140" height="140" aria-label="Second digit drawing area"></canvas>
+          <div class="pad"><canvas id="first" width="140" height="140" aria-label="First digit drawing area"></canvas><span aria-hidden="true">First digit</span></div>
+          <div class="pad"><canvas id="second" width="140" height="140" aria-label="Second digit drawing area"></canvas><span aria-hidden="true">Second digit</span></div>
         </div>
         <div class="actions">
           <button id="read" type="button">Overlap and read</button>
           <button id="clear" type="button" class="quiet">Clear</button>
         </div>
+      </section>
+
+      <section id="result" class="stage" aria-label="Result">
+        <div class="tiles">
+          <figure class="seen"><div id="combined" class="tile" role="img" aria-label="The overlapped digits"></div><figcaption>What the network sees</figcaption></figure>
+          <figure class="one"><div id="rebuilt0" class="tile" role="img" aria-label="First redrawn digit"></div><figcaption id="caption0">First digit</figcaption></figure>
+          <figure class="two"><div id="rebuilt1" class="tile" role="img" aria-label="Second redrawn digit"></div><figcaption id="caption1">Second digit</figcaption></figure>
+        </div>
+        <div class="line">
+          <p id="message" role="status"></p>
+          <button id="replay" type="button" class="quiet" hidden>Play again</button>
+        </div>
+        <ol id="scores" aria-label="Capsule length for each digit, from 0 to 1"></ol>
+        <p class="note">Each tube is one digit's capsule. The fuller it is, the surer the network is that the digit is there.</p>
+        <canvas id="flight" aria-hidden="true"></canvas>
+      </section>
+    </div>
+
+    <section class="band how" aria-labelledby="how-title">
+      <div>
+        <h2 id="how-title">Every stroke picks a digit</h2>
+        <p>An ordinary network gives each feature a single number. A capsule gives it a small vector: its length says whether the thing is there, and its direction describes how it looks.</p>
+        <p>In dynamic routing, small capsules that found strokes send their output to the digit capsule they agree with most. Over three rounds, the strokes of each digit gather in its own capsule. That is what pulls the two digits apart.</p>
+        <div class="rounds" role="group" aria-label="Routing round">
+          <button type="button" aria-pressed="false">Round 1</button>
+          <button type="button" aria-pressed="false">Round 2</button>
+          <button type="button" aria-pressed="true">Round 3</button>
+        </div>
       </div>
+      <figure>
+        <svg id="routing" viewBox="0 0 560 360" role="img" aria-label="Stroke capsules on the left connect to digit capsules on the right. With each round, the connections gather on two digits."></svg>
+        <figcaption>A simplified picture. The real network routes 1,600 stroke capsules to 10 digit capsules.</figcaption>
+      </figure>
     </section>
 
-    <p id="message" role="status"></p>
-
-    <section id="result" aria-label="Result" hidden>
-      <div class="images">
-        <figure><img id="combined" alt="The overlapped digits"><figcaption>What the network sees</figcaption></figure>
-        <figure><img id="rebuilt0" alt=""><figcaption id="caption0"></figcaption></figure>
-        <figure><img id="rebuilt1" alt=""><figcaption id="caption1"></figcaption></figure>
-      </div>
-      <p id="verdict"></p>
-      <h2>Capsule length for each digit</h2>
-      <p>A longer capsule means the network is more sure that digit is present.</p>
-      <ol id="scores"></ol>
+    <section class="band facts" aria-label="Accuracy">
+      <p><strong>89.8%</strong> of digits named correctly</p>
+      <p><strong>80.2%</strong> of pairs with both digits right</p>
+      <p><strong>10,000</strong> test pairs it never saw in training</p>
     </section>
-    {% if in_browser %}
-    <footer>
-      <p>The network runs inside your browser, so your drawings never leave your device. <a href="https://github.com/zittavictor/Capsule-Network">See the code on GitHub</a>.</p>
-    </footer>
-    {% endif %}
   </main>
+  <footer class="band">
+    <p>{% if in_browser %}The network runs inside your browser, so your drawings never leave your device. {% endif %}<a href="https://github.com/zittavictor/Capsule-Network">See the code on GitHub</a></p>
+  </footer>
   {% if in_browser %}
   <script src="{{ url_for('static', filename='capsnet.js') }}"></script>
   <script src="{{ url_for('static', filename='browser.js') }}"></script>
   {% endif %}
+  <script src="{{ url_for('static', filename='stage.js') }}"></script>
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

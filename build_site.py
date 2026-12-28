@@ -29,7 +29,7 @@ def build(site):
     # A project page lives in a subfolder, so its links must be relative.
     html = html.replace('"/static/', '"static/')
     (site / "index.html").write_text(html + "\n", encoding="utf-8", newline="\n")
-    for name in ("style.css", "app.js", "capsnet.js", "browser.js"):
+    for name in ("style.css", "app.js", "stage.js", "capsnet.js", "browser.js", "rubik.woff2", "rubik-license.txt"):
         shutil.copyfile(ROOT / "static" / name, site / "static" / name)
 
     tensors = model.state_dict()

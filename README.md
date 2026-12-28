@@ -75,7 +75,7 @@ The included model took about 35 minutes on a 4-core CPU with `python train.py -
 | `capsnet/data.py` | The MultiMNIST dataset |
 | `train.py`, `evaluate.py` | Training and measurement |
 | `make_dataset.py` | Saves pairs as image files |
-| `app.py`, `templates/`, `static/` | The web app |
+| `app.py`, `templates/`, `static/` | The web app (`static/stage.js` draws the animation) |
 | `build_site.py`, `docs/` | The web version for GitHub Pages |
 
 ## The web version
@@ -91,3 +91,5 @@ python build_site.py
 ## Reference
 
 Sara Sabour, Nicholas Frosst and Geoffrey Hinton. [Dynamic Routing Between Capsules](https://arxiv.org/abs/1710.09829). NeurIPS 2017.
+
+The web app uses the [Rubik](https://github.com/googlefonts/rubik) typeface, under the SIL Open Font License (`static/rubik-license.txt`).
