@@ -148,7 +148,7 @@ async function run(read, waiting = "") {
 }
 
 // Digit capsules that win in the routing picture, and how strongly each round favours them.
-const WINNERS = { 3: "#e0a800", 7: "#e8508a" };
+const WINNERS = { 3: "#0a9e92", 7: "#e8508a" };
 const ROUNDS = [0.1, 0.55, 1];
 
 function setUpRouting() {

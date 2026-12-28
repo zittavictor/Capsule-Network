@@ -2,8 +2,8 @@
 // belong to, then fly to that digit's own tile, where its redrawing appears.
 (() => {
   const SIZE = 36;
-  const WHITE = [255, 255, 255], YELLOW = [255, 210, 63], PINK = [255, 143, 184];
-  const COLOURS = [YELLOW, PINK];
+  const WHITE = [255, 255, 255], AQUA = [111, 242, 224], PINK = [255, 143, 184];
+  const COLOURS = [AQUA, PINK];
   // When each step starts and how long it takes, in milliseconds.
   const APPEAR = 500, TINT_AT = 750, TINT = 450, FLY_AT = 1250, FLY = 800, SPREAD = 500;
   const REDRAW_AT = FLY_AT + FLY, REDRAW = 600, END = REDRAW_AT + SPREAD + REDRAW;
@@ -84,7 +84,7 @@
       const lit = clamp(progress * 100 - i);
       const x = box.x + ((i % 10) + 0.5) * step, y = box.y + (9.5 - Math.floor(i / 10)) * step;
       dot(x, y, step * 0.72, [70, 84, 214], 0.6);
-      dot(x, y, step * 0.72 * lit, YELLOW, 1);
+      dot(x, y, step * 0.72 * lit, AQUA, 1);
     }
   }
 
@@ -166,7 +166,7 @@
         pixels.push({
           column, row, value,
           share: [a / strongest, b / strongest],
-          colour: mix(YELLOW, PINK, clamp((b / (a + b) - 0.5) * 2.5 + 0.5)),
+          colour: mix(AQUA, PINK, clamp((b / (a + b) - 0.5) * 2.5 + 0.5)),
           order: clamp((column + row) / (2 * SIZE) + (Math.random() - 0.5) * 0.25),
           lift: 0.04 + Math.random() * 0.14,
         });
