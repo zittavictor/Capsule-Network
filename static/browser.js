@@ -9,14 +9,36 @@
     return response;
   }
 
+  // Reads a file piece by piece, so that the page can show how much has arrived.
+  async function downloadBytes(path, onBytes) {
+    const reader = (await download(path)).body.getReader();
+    const pieces = [];
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      pieces.push(value);
+      onBytes(value.length);
+    }
+    return new Blob(pieces).arrayBuffer();
+  }
+
   let ready;
+  let onProgress = () => {};
   async function loadFiles() {
-    const [manifest, weights, labels, images] = await Promise.all([
-      download("model/model.json").then((r) => r.json()),
-      download("model/weights.bin").then((r) => r.arrayBuffer()),
-      download("samples/labels.json").then((r) => r.json()),
-      download("samples/images.bin").then((r) => r.arrayBuffer()),
-    ]);
+    const [manifest, labels] = await Promise.all(
+      ["model/model.json", "samples/labels.json"].map((path) => download(path).then((r) => r.json())),
+    );
+    // The server may compress the files, so work out their real size from what they hold.
+    const numbers = manifest.tensors.reduce((sum, { shape }) => sum + shape.reduce((a, b) => a * b, 1), 0);
+    const total = numbers * 2 + labels.length * SIZE * SIZE;
+    let received = 0;
+    const count = (bytes) => {
+      received += bytes;
+      onProgress(received, total);
+    };
+    const [weights, images] = await Promise.all(
+      ["model/weights.bin", "samples/images.bin"].map((path) => downloadBytes(path, count)),
+    );
     return { model: loadModel(manifest, weights), labels, images: new Uint8Array(images) };
   }
   function load() {
@@ -54,6 +76,7 @@
   const randomPosition = () => [0, 0].map(() => Math.floor(Math.random() * 9));
 
   globalThis.browserReader = {
+    set onProgress(listener) { onProgress = listener; },
     async sample() {
       const { model, labels, images } = await load();
       const pick = Math.floor(Math.random() * labels.length);
