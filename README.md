@@ -4,6 +4,8 @@ A capsule network that looks at two handwritten digits lying on top of each othe
 
 ![The web app reading an overlapping pair](results/app.png)
 
+**[Try it in your browser](https://zittavictor.github.io/Capsule-Network/)**. There is nothing to install. The first visit downloads about 12 MB.
+
 ## Run the web app on Windows
 
 1. Install [Python](https://www.python.org/downloads/) 3.10 or newer. If the installer offers **Add python.exe to PATH**, tick it.
@@ -74,6 +76,17 @@ The included model took about 35 minutes on a 4-core CPU with `python train.py -
 | `train.py`, `evaluate.py` | Training and measurement |
 | `make_dataset.py` | Saves pairs as image files |
 | `app.py`, `templates/`, `static/` | The web app |
+| `build_site.py`, `docs/` | The web version for GitHub Pages |
+
+## The web version
+
+GitHub Pages cannot run Python, so the online page runs the same trained network in the visitor's browser, in plain JavaScript (`static/capsnet.js`). It names the same two digits as the PyTorch app on all 1,000 saved test images.
+
+`docs/` holds the finished page. After training a new model or changing `templates/` or `static/`, rebuild it and push:
+
+```
+python build_site.py
+```
 
 ## Reference
 
