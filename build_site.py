@@ -6,7 +6,9 @@ after training a new model or changing templates/ or static/.
 """
 
 import csv
+import hashlib
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -19,6 +21,16 @@ from app import SAMPLES, app, model
 ROOT = Path(__file__).parent
 
 
+def versioned(link):
+    """Add a fingerprint of the file to its link.
+
+    Browsers keep files for a while. Without this, a returning visitor can get
+    a new page with old styles and scripts, which breaks it.
+    """
+    content = (ROOT / link[1]).read_bytes().replace(b"\r\n", b"\n")
+    return f'"{link[1]}?v={hashlib.sha256(content).hexdigest()[:10]}"'
+
+
 def build(site):
     for folder in ("static", "model", "samples"):
         (site / folder).mkdir(parents=True, exist_ok=True)
@@ -28,6 +40,7 @@ def build(site):
         html = render_template("index.html", in_browser=True)
     # A project page lives in a subfolder, so its links must be relative.
     html = html.replace('"/static/', '"static/')
+    html = re.sub(r'"(static/[^"]+)"', versioned, html)
     (site / "index.html").write_text(html + "\n", encoding="utf-8", newline="\n")
     for name in ("style.css", "app.js", "stage.js", "capsnet.js", "browser.js", "rubik.woff2", "rubik-license.txt"):
         shutil.copyfile(ROOT / "static" / name, site / "static" / name)
